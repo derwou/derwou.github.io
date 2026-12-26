@@ -21,14 +21,81 @@
             margin: 0;
         }
         .card {
-            position: relative;
-            z-index: 2;
-            background: #161616;
-            border: 1px solid #262626;
-            border-radius: 14px;
-            padding: 32px 40px;
-            max-width: 520px;
-            width: 90%;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .top-brand {
+            position: fixed;
+            top: 24px;
+            left: 28px;
+            z-index: 3;
+            font-family: "Lora", Georgia, serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: #eaeaea;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-6px);
+            transition: opacity 0.4s ease, transform 0.4s ease, color 0.2s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Мини-значок справа внизу */
+        .zen-trigger {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1e1e1e;
+            border: 1px solid #3a3a3a;
+            z-index: 3;
+            cursor: pointer;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+
+        .zen-trigger::before {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            border-top-color: #7ee787;
+            opacity: 0;
+        }
+
+        .zen-trigger:hover {
+            border-color: #7ee787;
+            box-shadow: 0 0 10px rgba(126, 231, 135, 0.35);
+            background: #262626;
+        }
+
+        /* Визуальный индикатор удержания 2.5 сек */
+        .zen-trigger:hover::before {
+            opacity: 1;
+            animation: zen-spin 1.5s linear forwards;
+        }
+
+        @keyframes zen-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Режим без меню */
+        body.zen-mode .card {
+            opacity: 0;
+            transform: scale(0.97);
+            pointer-events: none;
+        }
+
+        body.zen-mode .top-brand {
+            opacity: 0.85;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        body.zen-mode .top-brand:hover {
+            color: #7ee787;
         }
         h1 {
             margin: 0 0 8px;
@@ -92,6 +159,8 @@
         <source src="/assets/bg.webm" type="video/webm">
         <source src="/assets/bg.mp4" type="video/mp4">
     </video>
+    <div class="top-brand" title="Нажми, чтобы вернуть меню">derwou</div>
+    <div class="zen-trigger"></div>
     <div class="card">
         <h1>derwou</h1>
         <p>Linux, Bash, Rust & minimalism</p>
@@ -101,5 +170,25 @@
 
         <p class="muted" style="margin: 20px 0 0;">io.github.derwou</p>
     </div>
+    <script>
+        const trigger = document.querySelector('.zen-trigger');
+        const topBrand = document.querySelector('.top-brand');
+        let holdTimer = null;
+        const HOLD_MS = 1500;
+
+        trigger.addEventListener('mouseenter', () => {
+            holdTimer = setTimeout(() => {
+                document.body.classList.toggle('zen-mode');
+            }, HOLD_MS);
+        });
+
+        trigger.addEventListener('mouseleave', () => {
+            clearTimeout(holdTimer);
+        });
+
+        topBrand.addEventListener('click', () => {
+            document.body.classList.remove('zen-mode');
+        });
+    </script>
 </body>
 </html>
