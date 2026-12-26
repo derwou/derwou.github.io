@@ -6,6 +6,9 @@
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml">
     <title>derwou — projects</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
     <style>
         body {
             background: #0d0d0d;
@@ -25,8 +28,21 @@
             max-width: 520px;
             width: 90%;
         }
-        h1 { margin: 0 0 8px; font-size: 24px; color: #ffffff; }
-        p { color: #9a9a9a; margin: 0 0 24px; font-size: 14px; }
+        h1 {
+            margin: 0 0 8px;
+            font-family: "Lora", Georgia, "Times New Roman", serif;
+            font-size: 28px;          /* у Lora чуть меньше визуальная высота, можно дать 28 вместо 24 */
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+        }
+        p {
+            margin: 0 0 20px;
+            font-family: "Lora", Georgia, serif;
+            font-size: 14px;
+            font-style: italic;
+            color: #9a9a9a;
+        }
         a {
             display: block;
             color: #7ee787;
@@ -39,7 +55,12 @@
             transition: 0.15s;
         }
         a:hover { background: #262626; border-color: #444; }
-        .muted { color: #6e7681; font-size: 12px; }
+        .muted {
+            color: #6e7681;
+            font-size: 12px;
+            font-family: "JetBrains Mono", "Inter", monospace, sans-serif;
+            font-style: normal;
+        }
     </style>
 </head>
 <body>
@@ -50,7 +71,7 @@
         <a href="/indev/">ZenTop (in dev) →</a>
         <a href="https://github.com/derwou/zentop">ZenTop on GitHub →</a>
 
-        <p class="muted" style="margin-top: 20px;">io.github.derwou</p>
+        <p class="muted" style="margin: 20px 0 0;">io.github.derwou</p>
     </div>
 </body>
 </html>
