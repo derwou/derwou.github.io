@@ -267,23 +267,90 @@
             background: #122316;
             border-color: #2b5a3b;
         }
+        /* --- Фоны --- */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .bg-layer.active {
+            opacity: 1;
+        }
+        .bg-layer.is-video.active {
+            opacity: 0.22;
+            filter: contrast(0.85) brightness(0.75);
+        }
+        body.bg-dark::before {
+            background: radial-gradient(circle at center, rgba(13,13,13,0.0) 0%, rgba(13,13,13,0.45) 90%);
+        }
+
+        /* --- Сетка мини-аватарок фонов --- */
+        .settings-row {
+            margin-top: 10px;
+        }
+        .settings-row[hidden] {
+            display: none;
+        }
+        .bg-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bg-btn {
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border-radius: 8px;
+            border: 1px solid #2b2b2b;
+            background: #1e1e1e;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .bg-btn:hover { border-color: #444; }
+        .bg-btn.active {
+            border-color: #2b5a3b;
+            box-shadow: 0 0 0 1px #2b5a3b;
+        }
+        .bg-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0.85;
+        }
+        .bg-btn.active img { opacity: 1; }
     </style>
 </head>
 <body>
-    <video class="bg-video" autoplay loop muted playsinline preload="auto">
-        <source src="/assets/bg.webm" type="video/webm">
-        <source src="/assets/bg.mp4" type="video/mp4">
-    </video>
+    <div id="bg-layers"></div>
 
     <div class="top-brand" id="top-brand" title="Click to return menu">derwou</div>
     <div class="zen-trigger" id="zen-trigger" role="button" tabindex="0" aria-label="Hold 1.5s for zen mode; click for settings"></div>
 
     <div class="settings-popover" id="settings-popover">
         <div class="settings-title" data-i18n="settings_title">Settings</div>
+
         <div class="settings-title" data-i18n="settings_lang" style="margin-bottom:6px;">Language</div>
-        <div class="lang-switch">
+        <div class="lang-switch" id="lang-switch">
             <button type="button" class="lang-btn" data-lang="en">EN</button>
             <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        </div>
+
+        <div class="settings-row">
+            <div class="settings-title" data-i18n="settings_bg" style="margin-bottom:6px;">Background</div>
+            <div class="bg-grid" id="bg-switch"></div>
+        </div>
+
+        <div class="settings-row" id="pause-row" hidden>
+            <div class="settings-title" data-i18n="settings_motion" style="margin-bottom:6px;">Video motion</div>
+            <button type="button" class="lang-btn" id="btn-pause" style="width:100%">Pause</button>
         </div>
     </div>
 
@@ -482,6 +549,202 @@
         });
 
         applyLang(getLang(), false);
+    </script>
+    <script>
+        (function () {
+            const BACKGROUNDS = [
+                {
+                    id: 'v',
+                    type: 'video',
+                    sources: [
+                        { src: '/assets/bg.webm', type: 'video/webm' },
+                        { src: '/assets/bg.mp4', type: 'video/mp4' }
+                    ],
+                    thumb: '/assets/thumb-v.webp',
+                    dark: false
+                },
+                {
+                    id: 'v2',
+                    type: 'video',
+                    sources: [
+                        { src: '/assets/bg-video2.mp4', type: 'video/mp4' }
+                    ],
+                    thumb: '/assets/thumb-v2.webp',
+                    dark: false
+                },
+                {
+                    id: 'c',
+                    type: 'image',
+                    src: '/assets/bg-circuit.svg',
+                    thumb: '/assets/bg-circuit.svg',
+                    dark: true
+                },
+                {
+                    id: 'i1',
+                    type: 'image',
+                    src: '/assets/bg-img1.svg',
+                    thumb: '/assets/bg-img1.svg',
+                    dark: true
+                },
+                {
+                    id: 'i2',
+                    type: 'image',
+                    src: '/assets/bg-img2.svg',
+                    thumb: '/assets/bg-img2.svg',
+                    dark: true
+                }
+            ];
+
+            const bgLayers = document.getElementById('bg-layers');
+            const bgSwitch = document.getElementById('bg-switch');
+            const pauseRow = document.getElementById('pause-row');
+            const btnPause = document.getElementById('btn-pause');
+
+            if (!bgLayers || !bgSwitch) return;
+
+            let currentBg = 'v';
+            let paused = false;
+
+            const params = new URLSearchParams(window.location.search);
+            const urlBg = params.get('bg');
+            const savedBg = localStorage.getItem('zentop_bg');
+            if (urlBg && BACKGROUNDS.some(b => b.id === urlBg)) currentBg = urlBg;
+            else if (savedBg && BACKGROUNDS.some(b => b.id === savedBg)) currentBg = savedBg;
+
+            const urlPause = params.get('p');
+            if (urlPause !== null) paused = (urlPause === '1' || urlPause === 'true');
+            else paused = localStorage.getItem('zentop_paused') === '1';
+
+            function getBg(id) {
+                return BACKGROUNDS.find(b => b.id === id) || BACKGROUNDS[0];
+            }
+
+            function updatePauseLabel() {
+                const ru = (document.documentElement.lang || '').toLowerCase().startsWith('ru');
+                if (btnPause) btnPause.textContent = paused ? (ru ? 'Запуск' : 'Play') : (ru ? 'Пауза' : 'Pause');
+            }
+
+            function syncUrl() {
+                const url = new URL(window.location.href);
+                if (currentBg === 'v') url.searchParams.delete('bg');
+                else url.searchParams.set('bg', currentBg);
+
+                const cur = getBg(currentBg);
+                if (cur.type === 'video' && paused) url.searchParams.set('p', '1');
+                else url.searchParams.delete('p');
+
+                history.replaceState(null, '', url);
+            }
+
+            function applyBg() {
+                const cur = getBg(currentBg);
+                currentBg = cur.id;
+
+                document.body.classList.toggle('bg-dark', !!cur.dark);
+
+                document.querySelectorAll('.bg-layer').forEach(el => {
+                    const active = el.dataset.bgId === cur.id;
+                    el.classList.toggle('active', active);
+
+                    if (el.tagName === 'VIDEO') {
+                        if (!active || cur.type !== 'video' || paused) {
+                            el.pause();
+                        } else {
+                            el.play().catch(() => {});
+                        }
+                    }
+                });
+
+                document.querySelectorAll('.bg-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.bgId === cur.id);
+                });
+
+                if (pauseRow) pauseRow.hidden = (cur.type !== 'video');
+                updatePauseLabel();
+            }
+
+            function build() {
+                bgLayers.innerHTML = '';
+                bgSwitch.innerHTML = '';
+
+                BACKGROUNDS.forEach(bg => {
+                    let el;
+                    if (bg.type === 'video') {
+                        el = document.createElement('video');
+                        el.className = 'bg-layer is-video';
+                        el.dataset.bgId = bg.id;
+                        el.autoplay = true;
+                        el.loop = true;
+                        el.muted = true;
+                        el.playsInline = true;
+                        el.preload = 'auto';
+
+                        bg.sources.forEach(s => {
+                            const src = document.createElement('source');
+                            src.src = s.src;
+                            src.type = s.type;
+                            el.appendChild(src);
+                        });
+                    } else {
+                        el = document.createElement('img');
+                        el.className = 'bg-layer';
+                        el.dataset.bgId = bg.id;
+                        el.src = bg.src;
+                        el.alt = '';
+                    }
+                    bgLayers.appendChild(el);
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'bg-btn';
+                    btn.dataset.bgId = bg.id;
+                    btn.title = bg.id;
+
+                    if (bg.thumb) {
+                        const img = document.createElement('img');
+                        img.src = bg.thumb;
+                        img.alt = '';
+                        btn.appendChild(img);
+                    }
+
+                    btn.addEventListener('click', () => {
+                        currentBg = bg.id;
+                        localStorage.setItem('zentop_bg', currentBg);
+                        applyBg();
+                        syncUrl();
+                    });
+
+                    bgSwitch.appendChild(btn);
+                });
+            }
+
+            if (btnPause) {
+                btnPause.addEventListener('click', () => {
+                    const cur = getBg(currentBg);
+                    if (cur.type !== 'video') return;
+
+                    paused = !paused;
+                    localStorage.setItem('zentop_paused', paused ? '1' : '0');
+
+                    document.querySelectorAll('.bg-layer.is-video.active').forEach(v => {
+                        if (paused) v.pause();
+                        else v.play().catch(() => {});
+                    });
+
+                    updatePauseLabel();
+                    syncUrl();
+                });
+            }
+
+            new MutationObserver(updatePauseLabel).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['lang']
+            });
+
+            build();
+            applyBg();
+            syncUrl();
+        })();
     </script>
 </body>
 </html>
