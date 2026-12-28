@@ -19,6 +19,7 @@
             justify-content: center;
             min-height: 100vh;
             margin: 0;
+            position: relative;
         }
         .card {
             position: relative;
@@ -29,6 +30,7 @@
             padding: 32px 40px;
             max-width: 520px;
             width: 90%;
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
         h1 {
             margin: 0 0 8px;
@@ -100,6 +102,138 @@
             background: radial-gradient(circle at center, rgba(13,13,13,0.15) 0%, rgba(13,13,13,0.85) 85%);
             pointer-events: none;
         }
+
+        .top-brand {
+            position: fixed;
+            top: 24px;
+            left: 28px;
+            z-index: 3;
+            font-family: "Lora", Georgia, serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: #eaeaea;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-6px);
+            transition: opacity 0.4s ease, transform 0.4s ease, color 0.2s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .zen-trigger {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #1e1e1e;
+            border: 1px solid #3a3a3a;
+            z-index: 3;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+        .zen-trigger::after {
+            content: "";
+            position: absolute;
+            inset: -14px;
+            border-radius: 50%;
+        }
+        .zen-trigger::before {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            border-top-color: #7ee787;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .zen-trigger:hover {
+            border-color: #7ee787;
+            box-shadow: 0 0 10px rgba(126, 231, 135, 0.35);
+            background: #262626;
+        }
+        .zen-trigger.holding::before {
+            opacity: 1;
+            animation: zen-spin 1.5s linear forwards;
+        }
+        @keyframes zen-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .settings-popover {
+            position: fixed;
+            right: 24px;
+            bottom: 52px;
+            z-index: 4;
+            background: #161616;
+            border: 1px solid #2b2b2b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            min-width: 136px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            opacity: 0;
+            transform: translateY(8px) scale(0.97);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .settings-popover.open {
+            opacity: 1;
+            transform: none;
+            pointer-events: auto;
+        }
+        .settings-title {
+            color: #9a9a9a;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+        }
+        .lang-switch {
+            display: flex;
+            gap: 8px;
+        }
+        .lang-btn {
+            flex: 1;
+            background: #1e1e1e;
+            color: #9a9a9a;
+            border: 1px solid #2b2b2b;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .lang-btn:hover {
+            background: #262626;
+            color: #eaeaea;
+        }
+        .lang-btn.active {
+            color: #7ee787;
+            border-color: #2b5a3b;
+            background: #122316;
+        }
+
+        body.zen-mode .card {
+            opacity: 0;
+            transform: scale(0.97);
+            pointer-events: none;
+        }
+        body.zen-mode .top-brand {
+            opacity: 0.85;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        body.zen-mode .top-brand:hover {
+            color: #7ee787;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .bg-video { display: none; }
         }
@@ -110,22 +244,199 @@
         <source src="/assets/bg.webm" type="video/webm">
         <source src="/assets/bg.mp4" type="video/mp4">
     </video>
+
+    <div class="top-brand" id="top-brand" title="Click to return menu">derwou</div>
+    <div class="zen-trigger" id="zen-trigger" role="button" tabindex="0" aria-label="Hold 1.5s for zen mode; click for settings"></div>
+
+    <div class="settings-popover" id="settings-popover">
+        <div class="settings-title" data-i18n="settings_title">Settings</div>
+        <div class="settings-title" data-i18n="settings_lang" style="margin-bottom:6px;">Language</div>
+        <div class="lang-switch">
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+        </div>
+    </div>
+
     <div class="card">
-        <div class="tag">WIP — v2.0</div>
+        <div class="tag" data-i18n="tag">WIP — v2.0</div>
         <h1>ZenTop</h1>
-        <p>System monitor written in pure Bash. Currently under active development before the v2.0 release.</p>
+        <p data-i18n="desc">System monitor written in pure Bash. Currently under active development before the v2.0 release.</p>
 
         <ul>
-            <li>Core TUI &amp; data collectors</li>
-            <li>Unified setup via <code>SETUP.zentop</code></li>
-            <li>XDG paths (<code>io.github.derwou.zentop</code>)</li>
-            <li>Rust fork &amp; POSIX sh Lite — planned</li>
+            <li data-i18n="item1">Core TUI &amp; data collectors</li>
+            <li data-i18n="item2">Unified setup via <code>SETUP.zentop</code></li>
+            <li data-i18n="item3">XDG paths (<code>io.github.derwou.zentop</code>)</li>
+            <li data-i18n="item4">Rust fork &amp; POSIX sh Lite — planned</li>
         </ul>
 
-        <a href="https://github.com/derwou/zentop">Source on GitHub →</a>
-        <a href="/">← Back to hub</a>
+        <a href="https://github.com/derwou/zentop" data-i18n="link_github">Source on GitHub →</a>
+        <a id="link-hub" href="/" data-i18n="link_hub">← Back to hub</a>
 
         <p class="muted" style="margin: 20px 0 0;">io.github.derwou.zentop</p>
     </div>
+
+    <script>
+        const dict = {
+            en: {
+                title: "ZenTop — In Development",
+                tag: "WIP — v2.0",
+                desc: "System monitor written in pure Bash. Currently under active development before the v2.0 release.",
+                item1: "Core TUI &amp; data collectors",
+                item2: "Unified setup via <code>SETUP.zentop</code>",
+                item3: "XDG paths (<code>io.github.derwou.zentop</code>)",
+                item4: "Rust fork &amp; POSIX sh Lite — planned",
+                link_github: "Source on GitHub →",
+                link_hub: "← Back to hub",
+                settings_title: "Settings",
+                settings_lang: "Language"
+            },
+            ru: {
+                title: "ZenTop — В разработке",
+                tag: "В РАЗРАБОТКЕ — v2.0",
+                desc: "Системный монитор, написанный на чистом Bash. Сейчас в активной разработке перед релизом v2.0.",
+                item1: "Ядро TUI и сборщики данных",
+                item2: "Единая установка через <code>SETUP.zentop</code>",
+                item3: "Пути XDG (<code>io.github.derwou.zentop</code>)",
+                item4: "Форк на Rust и POSIX sh Lite — в планах",
+                link_github: "Исходники на GitHub →",
+                link_hub: "← Назад к хабу",
+                settings_title: "Настройки",
+                settings_lang: "Язык"
+            }
+        };
+
+        const trigger = document.getElementById('zen-trigger');
+        const topBrand = document.getElementById('top-brand');
+        const popover = document.getElementById('settings-popover');
+        const linkHub = document.getElementById('link-hub');
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        const HOLD_MS = 1500;
+        let holdTimer = null;
+        let longPressFired = false;
+
+        function getLang() {
+            const params = new URLSearchParams(window.location.search);
+            const fromUrl = params.get('hl');
+            if (fromUrl && dict[fromUrl.toLowerCase()]) return fromUrl.toLowerCase();
+            const saved = localStorage.getItem('zentop_lang');
+            if (saved && dict[saved]) return saved;
+            return navigator.language && navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en';
+        }
+
+        function applyLang(lang, updateUrl = false) {
+            if (!dict[lang]) lang = 'en';
+            localStorage.setItem('zentop_lang', lang);
+            document.documentElement.lang = lang;
+            document.title = dict[lang].title;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (dict[lang][key] !== undefined) el.innerHTML = dict[lang][key];
+            });
+
+            langButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+
+            if (linkHub) {
+                linkHub.href = `/?hl=${lang}`;
+            }
+
+            if (updateUrl) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('hl', lang);
+                history.replaceState(null, '', url);
+            }
+        }
+
+        function closePopover() {
+            popover.classList.remove('open');
+        }
+
+        function togglePopover() {
+            popover.classList.toggle('open');
+        }
+
+        function startHold() {
+            closePopover();
+            trigger.classList.add('holding');
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(() => {
+                longPressFired = true;
+                trigger.classList.remove('holding');
+                holdTimer = null;
+                document.body.classList.toggle('zen-mode');
+            }, HOLD_MS);
+        }
+
+        function cancelHold() {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            trigger.classList.remove('holding');
+        }
+
+        trigger.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') {
+                longPressFired = false;
+                startHold();
+            }
+        });
+
+        trigger.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'mouse') {
+                cancelHold();
+            }
+        });
+
+        trigger.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse') return;
+            e.preventDefault();
+            longPressFired = false;
+            startHold();
+        });
+
+        function cancelTouchHold(e) {
+            if (e && e.pointerType === 'mouse') return;
+            cancelHold();
+        }
+
+        trigger.addEventListener('pointerup', cancelTouchHold);
+        trigger.addEventListener('pointercancel', cancelTouchHold);
+        trigger.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        trigger.addEventListener('click', () => {
+            if (longPressFired) {
+                longPressFired = false;
+                return;
+            }
+            togglePopover();
+        });
+
+        trigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                togglePopover();
+            }
+        });
+
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                applyLang(btn.dataset.lang, true);
+            });
+        });
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!popover.contains(e.target) && !trigger.contains(e.target)) {
+                closePopover();
+            }
+        });
+
+        topBrand.addEventListener('click', () => {
+            document.body.classList.remove('zen-mode');
+        });
+
+        applyLang(getLang(), false);
+    </script>
 </body>
 </html>
