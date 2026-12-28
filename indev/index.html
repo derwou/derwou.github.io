@@ -587,7 +587,8 @@
         (function () {
             const BACKGROUNDS = [
                 {
-                    id: 'v',
+                    id: 'v.v1',
+                    name: 'Pixel Waves',
                     type: 'video',
                     sources: [
                         { src: '/assets/bg.webm', type: 'video/webm' },
@@ -597,7 +598,8 @@
                     dark: false
                 },
                 {
-                    id: 'v2',
+                    id: 'v.v2',
+                    name: 'Neon Noise',
                     type: 'video',
                     sources: [
                         { src: '/assets/bg-video2.mp4', type: 'video/mp4' }
@@ -606,24 +608,27 @@
                     dark: false
                 },
                 {
-                    id: 'c',
+                    id: 'i.v1',
+                    name: 'Sprout',
                     type: 'image',
                     src: '/assets/bg-circuit.svg',
-                    thumb: '/assets/bg-circuit.svg',
+                    thumb: '/assets/thumb-img.svg',
                     dark: true
                 },
                 {
-                    id: 'i1',
+                    id: 'i.v2',
+                    name: 'Orbits',
                     type: 'image',
                     src: '/assets/bg-img1.svg',
-                    thumb: '/assets/bg-img1.svg',
+                    thumb: '/assets/thumb-img1.svg',
                     dark: true
                 },
                 {
-                    id: 'i2',
+                    id: 'i.v3',
+                    name: 'Waves',
                     type: 'image',
                     src: '/assets/bg-img2.svg',
-                    thumb: '/assets/bg-img2.svg',
+                    thumb: '/assets/thumb-img2.svg',
                     dark: true
                 }
             ];
@@ -731,7 +736,7 @@
                     btn.type = 'button';
                     btn.className = 'bg-btn';
                     btn.dataset.bgId = bg.id;
-                    btn.title = bg.id;
+                    btn.title = bg.name || bg.id;
 
                     if (bg.thumb) {
                         const img = document.createElement('img');
