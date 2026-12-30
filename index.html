@@ -392,7 +392,7 @@
         const topBrand = document.getElementById('top-brand');
         const popover = document.getElementById('settings-popover');
         const linkIndev = document.getElementById('link-indev');
-        const langButtons = document.querySelectorAll('.lang-btn');
+        const langButtons = document.querySelectorAll('.lang-btn[data-lang]');
 
         const HOLD_MS = 1500;
         let holdTimer = null;
@@ -607,7 +607,7 @@
 
             if (!bgLayers || !bgSwitch) return;
 
-            let currentBg = 'v';
+            let currentBg = BACKGROUNDS[0].id;
             let paused = false;
 
             const params = new URLSearchParams(window.location.search);
@@ -631,7 +631,7 @@
 
             function syncUrl() {
                 const url = new URL(window.location.href);
-                if (currentBg === 'v') url.searchParams.delete('bg');
+                if (currentBg === BACKGROUNDS[0].id) url.searchParams.delete('bg');
                 else url.searchParams.set('bg', currentBg);
 
                 const cur = getBg(currentBg);
