@@ -344,6 +344,10 @@
             opacity: 0.85;
         }
         .bg-btn.active img { opacity: 1; }
+        .bg-layer.is-video.active[data-bg-id="v.ny"] {
+            opacity: 0.35;
+            filter: contrast(1) brightness(1.05);
+        }
     </style>
 </head>
 <body>
@@ -687,11 +691,6 @@
             function applyBg() {
                 const cur = getBg(currentBg);
                 currentBg = cur.id;
-                
-                .bg-layer.is-video.active[data-bg-id="v.ny"] {
-                    opacity: 0.35;
-                    filter: contrast(1) brightness(1.05);
-                }
 
                 document.body.classList.toggle('bg-dark', !!cur.dark);
 
